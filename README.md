@@ -10,6 +10,8 @@ De los 108 encuentros disputados, los equipos visitantes ganaron 41 partidos (38
 
 ¿Cuántos tiros realizó el equipo local?
 
+Historia en Tableu
 https://public.tableau.com:9443/views/02_torneo_intercolegial_futbol/Dashboard1?:language=es-ES&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link
 
+Dashboard con IA
 https://yakamode4-maker.github.io/historia-equipo02-intercolegial/
