@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Ejecutivo — Torneo Intercolegial de Fútbol 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #0f172a;
+      --accent: #059669;
+      --accent-soft: #d1fae5;
+      --blue: #2563eb;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    /* Encabezado Ejecutivo */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .header-text {
+      max-width: 880px;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .filter-box {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 210px;
+    }
+
+    .filter-box label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .filter-box select {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* 5 Tarjetas KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 1150px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--accent);
+    }
+
+    .kpi-card:nth-child(2)::before { background: var(--blue); }
+    .kpi-card:nth-child(3)::before { background: #0d9488; }
+    .kpi-card:nth-child(4)::before { background: var(--amber); }
+    .kpi-card:nth-child(5)::before { background: var(--rose); }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .kpi-sub strong {
+      color: var(--text);
+    }
+
+    /* Gráficos */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .card-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    /* Tabla de Posiciones */
+    .table-card {
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    thead th {
+      background-color: var(--surface-alt);
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      padding: 12px 14px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .rank-1 { background: #fef3c7; color: #b45309; }
+    .rank-2 { background: #e0e7ff; color: #3730a3; }
+    .rank-3 { background: #d1fae5; color: #065f46; }
+
+    .pts-badge {
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    /* Pie de página */
+    footer {
+      text-align: center;
+      padding: 18px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-text">
+        <span class="badge">Torneo Intercolegial de Fútbol 2026 • Reporte Ejecutivo</span>
+        <h1>Colegio San Rafael lidera el torneo con 57 puntos (59,4% de efectividad) y los visitantes superan en victorias a los locales (38,0% vs. 37,0%)</h1>
+        <p>Análisis integral de rendimiento deportivo, producción ofensiva, disciplina y asistencia en 108 encuentros válidos (marzo – octubre 2026).</p>
+      </div>
+      <div class="filter-box">
+        <label for="catFilter">Filtrar por Categoría</label>
+        <select id="catFilter">
+          <option value="TODAS">Todas las categorías (108)</option>
+          <option value="Sub-14">Categoría Sub-14 (31)</option>
+          <option value="Sub-16">Categoría Sub-16 (39)</option>
+          <option value="Sub-18">Categoría Sub-18 (38)</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- 5 KPIs Principales -->
+    <section class="kpi-grid" aria-label="Indicadores Clave de Rendimiento">
+      <div class="kpi-card">
+        <div class="kpi-label">Partidos Disputados</div>
+        <div class="kpi-value" id="kpi-partidos">108</div>
+        <div class="kpi-sub" id="kpi-partidos-sub"><strong>8 colegios</strong> en 3 categorías</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Goles Totales</div>
+        <div class="kpi-value" id="kpi-goles">242</div>
+        <div class="kpi-sub" id="kpi-goles-sub">Promedio: <strong>2,24 goles/partido</strong></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Asistencia Acumulada</div>
+        <div class="kpi-value" id="kpi-asist">19.741</div>
+        <div class="kpi-sub" id="kpi-asist-sub">Promedio: <strong>182,8 personas/partido</strong></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Victorias de Visitante</div>
+        <div class="kpi-value" id="kpi-vis">38,0%</div>
+        <div class="kpi-sub" id="kpi-vis-sub"><strong>41 triunfos</strong> (vs. 37,0% local)</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Total de Tarjetas</div>
+        <div class="kpi-value" id="kpi-tarj">447</div>
+        <div class="kpi-sub" id="kpi-tarj-sub"><strong>422 amarillas</strong> y <strong>25 rojas</strong></div>
+      </div>
+    </section>
+
+    <!-- Gráficos -->
+    <section class="charts-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Puntos Acumulados y Diferencia de Gol por Colegio</div>
+          <div class="card-desc">Clasificación general (3 pts por victoria, 1 pt por empate)</div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="chartEquipos"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Evolución Mensual de Goles y Asistencia</div>
+          <div class="card-desc">Comportamiento de espectadores totales y goles anotados por mes</div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="chartMensual"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Distribución de Resultados del Torneo</div>
+          <div class="card-desc">Comparativa entre victorias locales, victorias visitantes y empates</div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="chartResultados"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Promedio de Goles y Tarjetas por Categoría</div>
+          <div class="card-desc">Intensidad ofensiva y disciplinaria por partido según división</div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="chartCategorias"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabla de Posiciones -->
+    <section class="card table-card">
+      <div class="card-header">
+        <div class="card-title">Tabla General de Posiciones</div>
+        <div class="card-desc">Desglose estadístico completo ordenado por puntos, diferencia de gol y goles a favor</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="center">Pos</th>
+            <th>Institución Educativa</th>
+            <th class="num">PJ</th>
+            <th class="num">PG</th>
+            <th class="num">PE</th>
+            <th class="num">PP</th>
+            <th class="num">GF</th>
+            <th class="num">GC</th>
+            <th class="num">DG</th>
+            <th class="num">Efect. %</th>
+            <th class="num">Pts</th>
+          </tr>
+        </thead>
+        <tbody id="tablaPosiciones"></tbody>
+      </table>
+    </section>
+
+    <footer>
+      Datos simulados del curso
+    </footer>
+  </div>
+
+  <script>
+    // Dataset completo incrustado (108 partidos válidos extraídos de 02_torneo_intercolegial_futbol)
+    const PARTIDOS = [
+      {"id":"P001","fecha":"2026-08-01","cat":"Sub-16","loc":"Unidad Educativa Guayacanes","vis":"Colegio Los Andes","gl":2,"gv":2,"pos":47,"tl":14,"tv":13,"ta":1,"tr":0,"asist":82},
+      {"id":"P003","fecha":"2026-08-29","cat":"Sub-14","loc":"Unidad Educativa Pacífico","vis":"Colegio Nueva Aurora","gl":0,"gv":1,"pos":51,"tl":9,"tv":13,"ta":7,"tr":0,"asist":186},
+      {"id":"P004","fecha":"2026-08-15","cat":"Sub-18","loc":"Colegio Río Daule","vis":"Colegio San Rafael","gl":0,"gv":1,"pos":45,"tl":12,"tv":9,"ta":6,"tr":0,"asist":176},
+      {"id":"P005","fecha":"2026-05-09","cat":"Sub-18","loc":"Unidad Educativa Pacífico","vis":"Unidad Educativa Guayacanes","gl":4,"gv":1,"pos":53,"tl":11,"tv":7,"ta":0,"tr":0,"asist":201},
+      {"id":"P006","fecha":"2026-08-22","cat":"Sub-14","loc":"Colegio Río Daule","vis":"Colegio Nueva Aurora","gl":0,"gv":1,"pos":50,"tl":15,"tv":11,"ta":0,"tr":0,"asist":161},
+      {"id":"P007","fecha":"2026-06-06","cat":"Sub-18","loc":"Colegio Nueva Aurora","vis":"Colegio San Rafael","gl":0,"gv":2,"pos":35,"tl":10,"tv":14,"ta":6,"tr":0,"asist":110},
+      {"id":"P008","fecha":"2026-03-07","cat":"Sub-18","loc":"Colegio Río Daule","vis":"Colegio Los Andes","gl":0,"gv":3,"pos":36,"tl":7,"tv":13,"ta":7,"tr":1,"asist":251},
+      {"id":"P009","fecha":"2026-08-15","cat":"Sub-16","loc":"Colegio Nueva Aurora","vis":"Unidad Educativa Guayacanes","gl":1,"gv":0,"pos":53,"tl":9,"tv":13,"ta":7,"tr":0,"asist":127},
+      {"id":"P010","fecha":"2026-07-25","cat":"Sub-14","loc":"Unidad Educativa Pacífico","vis":"Colegio Las Peñas","gl":1,"gv":0,"pos":44,"tl":17,"tv":10,"ta":6,"tr":0,"asist":229},
+      {"id":"P011","fecha":"2026-05-09","cat":"Sub-18","loc":"Colegio Río Daule","vis":"Colegio San Rafael","gl":2,"gv":2,"pos":44,"tl":11,"tv":14,"ta":0,"tr":0,"asist":217},
+      {"id":"P012","fecha":"2026-09-26","cat":"Sub-18","loc":"Colegio Nueva Aurora","vis":"Colegio Río Daule","gl":0,"gv":1,"pos":51,"tl":11,"tv":11,"ta":2,"tr":0,"asist":202},
+      {"id":"P013","fecha":"2026-08-29","cat":"Sub-16","loc":"Colegio Los Andes","vis":"Unidad Educativa Guayacanes","gl":0,"gv":2,"pos":66,"tl":16,"tv":12,"ta":4,"tr":0,"asist":170},
+      {"id":"P014","fecha":"2026-04-18","cat":"Sub-16","loc":"Unidad Educativa Guayacanes","vis":"Colegio Los Andes","gl":0,"gv":1,"pos":51,"tl":13,"tv":13,"ta":3,"tr":0,"asist":179},
+      {"id":"P015","fecha":"2026-05-16","cat":"Sub-14","loc":"Unidad Educativa Guayacanes","vis":"Unidad Educativa El Bosque","gl":1,"gv":0,"pos":52,"tl":13,"tv":7,"ta":5,"tr":0,"asist":164},
+      {"id":"P016","fecha":"2026-08-29","cat":"Sub-14","loc":"Unidad Educativa El Bosque","vis":"Colegio Las Peñas","gl":1,"gv":1,"pos":51,"tl":11,"tv":10,"ta":2,"tr":2,"asist":231},
+      {"id":"P017","fecha":"2026-07-18","cat":"Sub-18","loc":"Colegio Las Peñas","vis":"Unidad Educativa Guayacanes","gl":3,"gv":2,"pos":43,"tl":8,"tv":11,"ta":3,"tr":0,"asist":191},
+      {"id":"P018","fecha":"2026-05-30","cat":"Sub-14","loc":"Unidad Educativa Pacífico","vis":"Colegio San Rafael","gl":2,"gv":2,"pos":36,"tl":11,"tv":13,"ta":7,"tr":0,"asist":260},
+      {"id":"P019","fecha":"2026-10-03","cat":"Sub-16","loc":"Unidad Educativa Guayacanes","vis":"Unidad Educativa El Bosque","gl":0,"gv":1,"pos":42,"tl":8,"tv":14,"ta":1,"tr":0,"asist":146},
+      {"id":"P020","fecha":"2026-05-09","cat":"Sub-14","loc":"Unidad Educativa El Bosque","vis":"Unidad Educativa Pacífico","gl":0,"gv":3,"pos":44,"tl":9,"tv":6,"ta":0,"tr":0,"asist":310},
+      {"id":"P021","fecha":"2026-04-11","cat":"Sub-18","loc":"Colegio Nueva Aurora","vis":"Unidad Educativa Guayacanes","gl":0,"gv":2,"pos":47,"tl":17,"tv":12,"ta":5,"tr":0,"asist":54},
+      {"id":"P022","fecha":"2026-05-02","cat":"Sub-18","loc":"Colegio Nueva Aurora","vis":"Colegio Río Daule","gl":3,"gv":0,"pos":49,"tl":15,"tv":6,"ta":2,"tr":0,"asist":229},
+      {"id":"P023","fecha":"2026-03-21","cat":"Sub-18","loc":"Colegio Los Andes","vis":"Unidad Educativa Guayacanes","gl":1,"gv":1,"pos":56,"tl":12,"tv":13,"ta":6,"tr":0,"asist":236},
+      {"id":"P024","fecha":"2026-08-29","cat":"Sub-18","loc":"Colegio Nueva Aurora","vis":"Unidad Educativa El Bosque","gl":0,"gv":1,"pos":48,"tl":9,"tv":10,"ta":6,"tr":1,"asist":166},
+      {"id":"P025","fecha":"2026-05-09","cat":"Sub-14","loc":"Unidad Educativa Guayacanes","vis":"Colegio Nueva Aurora","gl":0,"gv":0,"pos":55,"tl":14,"tv":3,"ta":6,"tr":0,"asist":203},
+      {"id":"P027","fecha":"2026-06-20","cat":"Sub-16","loc":"Unidad Educativa El Bosque","vis":"Colegio Las Peñas","gl":2,"gv":0,"pos":48,"tl":14,"tv":3,"ta":7,"tr":0,"asist":199},
+      {"id":"P028","fecha":"2026-09-05","cat":"Sub-14","loc":"Colegio San Rafael","vis":"Unidad Educativa Guayacanes","gl":3,"gv":0,"pos":55,"tl":8,"tv":12,"ta":4,"tr":0,"asist":156},
+      {"id":"P029","fecha":"2026-08-08","cat":"Sub-14","loc":"Colegio San Rafael","vis":"Colegio Los Andes","gl":1,"gv":1,"pos":51,"tl":12,"tv":17,"ta":6,"tr":0,"asist":228},
+      {"id":"P030","fecha":"2026-06-20","cat":"Sub-18","loc":"Unidad Educativa Guayacanes","vis":"Unidad Educativa Pacífico","gl":3,"gv":1,"pos":44,"tl":16,"tv":13,"ta":1,"tr":1,"asist":184},
+      {"id":"P031","fecha":"2026-04-18","cat":"Sub-16","loc":"Unidad Educativa Pacífico","vis":"Unidad Educativa El Bosque","gl":1,"gv":1,"pos":46,"tl":14,"tv":15,"ta":1,"tr":0,"asist":183},
+      {"id":"P032","fecha":"2026-03-28","cat":"Sub-18","loc":"Colegio Las Peñas","vis":"Colegio Los Andes","gl":1,"gv":2,"pos":38,"tl":10,"tv":14,"ta":5,"tr":0,"asist":164},
+      {"id":"P033","fecha":"2026-04-25","cat":"Sub-16","loc":"Colegio San Rafael","vis":"Colegio Río Daule","gl":2,"gv":1,"pos":48,"tl":8,"tv":4,"ta":1,"tr":0,"asist":124},
+      {"id":"P034","fecha":"2026-04-11","cat":"Sub-18","loc":"Unidad Educativa El Bosque","vis":"Colegio Río Daule","gl":0,"gv":0,"pos":58,"tl":8,"tv":10,"ta":2,"tr":0,"asist":128},
+      {"id":"P035","fecha":"2026-03-21","cat":"Sub-16","loc":"Colegio San Rafael","vis":"Colegio Nueva Aurora","gl":1,"gv":1,"pos":56,"tl":16,"tv":9,"ta":5,"tr":0,"asist":118},
+      {"id":"P036","fecha":"2026-04-04","cat":"Sub-18","loc":"Colegio Los Andes","vis":"Colegio Las Peñas","gl":2,"gv":0,"pos":64,"tl":11,"tv":7,"ta":5,"tr":0,"asist":240},
+      {"id":"P037","fecha":"2026-06-27","cat":"Sub-16","loc":"Colegio Las Peñas","vis":"Colegio Los Andes","gl":1,"gv":1,"pos":44,"tl":15,"tv":14,"ta":0,"tr":0,"asist":102},
+      {"id":"P038","fecha":"2026-04-25","cat":"Sub-16","loc":"Unidad Educativa Guayacanes","vis":"Unidad Educativa Pacífico","gl":0,"gv":3,"pos":52,"tl":12,"tv":9,"ta":6,"tr":0,"asist":196},
+      {"id":"P039","fecha":"2026-08-15","cat":"Sub-18","loc":"Colegio San Rafael","vis":"Colegio Nueva Aurora","gl":0,"gv":2,"pos":51,"tl":11,"tv":4,"ta":0,"tr":0,"asist":177},
+      {"id":"P040","fecha":"2026-03-28","cat":"Sub-18","loc":"Colegio Las Peñas","vis":"Colegio Río Daule","gl":2,"gv":0,"pos":43,"tl":13,"tv":13,"ta":5,"tr":0,"asist":112},
+      {"id":"P041","fecha":"2026-10-03","cat":"Sub-14","loc":"Unidad Educativa Pacífico","vis":"Colegio Los Andes","gl":1,"gv":3,"pos":42,"tl":16,"tv":6,"ta":0,"tr":1,"asist":164},
+      {"id":"P042","fecha":"2026-06-13","cat":"Sub-18","loc":"Colegio Los Andes","vis":"Colegio San Rafael","gl":0,"gv":1,"pos":45,"tl":13,"tv":9,"ta":7,"tr":0,"asist":207},
+      {"id":"P043","fecha":"2026-04-04","cat":"Sub-18","loc":"Unidad Educativa El Bosque","vis":"Colegio Nueva Aurora","gl":2,"gv":0,"pos":56,"tl":13,"tv":12,"ta":6,"tr":0,"asist":213},
+      {"id":"P044","fecha":"2026-04-11","cat":"Sub-14","loc":"Unidad Educativa El Bosque","vis":"Colegio Río Daule","gl":1,"gv":0,"pos":35,"tl":9,"tv":11,"ta":6,"tr":0,"asist":163},
+      {"id":"P045","fecha":"2026-09-19","cat":"Sub-14","loc":"Unidad Educativa Pacífico","vis":"Unidad Educativa Guayacanes","gl":1,"gv":2,"pos":55,"tl":15,"tv":6,"ta":7,"tr":0,"asist":331},
+      {"id":"P046","fecha":"2026-04-11","cat":"Sub-16","loc":"Colegio San Rafael","vis":"Unidad Educativa Guayacanes","gl":0,"gv":1,"pos":42,"tl":13,"tv":10,"ta":3,"tr":2,"asist":351},
+      {"id":"P047","fecha":"2026-04-18","cat":"Sub-18","loc":"Colegio Las Peñas","vis":"Unidad Educativa El Bosque","gl":0,"gv":0,"pos":39,"tl":8,"tv":15,"ta":3,"tr":0,"asist":41},
+      {"id":"P048","fecha":"2026-09-05","cat":"Sub-14","loc":"Colegio San Rafael","vis":"Colegio Los Andes","gl":2,"gv":2,"pos":46,"tl":14,"tv":13,"ta":7,"tr":1,"asist":193},
+      {"id":"P049","fecha":"2026-05-30","cat":"Sub-18","loc":"Colegio San Rafael","vis":"Colegio Río Daule","gl":1,"gv":0,"pos":55,"tl":14,"tv":12,"ta":2,"tr":0,"asist":194},
+      {"id":"P050","fecha":"2026-03-21","cat":"Sub-16","loc":"Colegio Las Peñas","vis":"Colegio Nueva Aurora","gl":0,"gv":1,"pos":41,"tl":15,"tv":17,"ta":4,"tr":1,"asist":90},
+      {"id":"P051","fecha":"2026-05-16","cat":"Sub-18","loc":"Unidad Educativa Guayacanes","vis":"Unidad Educativa Pacífico","gl":0,"gv":3,"pos":52,"tl":12,"tv":7,"ta":6,"tr":0,"asist":226},
+      {"id":"P052","fecha":"2026-04-11","cat":"Sub-16","loc":"Colegio San Rafael","vis":"Colegio Las Peñas","gl":1,"gv":0,"pos":52,"tl":9,"tv":8,"ta":6,"tr":0,"asist":163},
+      {"id":"P053","fecha":"2026-06-20","cat":"Sub-14","loc":"Colegio Los Andes","vis":"Colegio Las Peñas","gl":2,"gv":0,"pos":55,"tl":8,"tv":12,"ta":4,"tr":0,"asist":88},
+      {"id":"P054","fecha":"2026-04-04","cat":"Sub-14","loc":"Colegio Las Peñas","vis":"Colegio San Rafael","gl":1,"gv":0,"pos":41,"tl":13,"tv":11,"ta":4,"tr":0,"asist":125},
+      {"id":"P055","fecha":"2026-08-08","cat":"Sub-16","loc":"Unidad Educativa Pacífico","vis":"Unidad Educativa El Bosque","gl":3,"gv":1,"pos":50,"tl":13,"tv":9,"ta":4,"tr":0,"asist":242},
+      {"id":"P056","fecha":"2026-06-20","cat":"Sub-16","loc":"Colegio Las Peñas","vis":"Colegio San Rafael","gl":1,"gv":1,"pos":41,"tl":3,"tv":13,"ta":1,"tr":0,"asist":310},
+      {"id":"P057","fecha":"2026-05-09","cat":"Sub-16","loc":"Unidad Educativa Guayacanes","vis":"Colegio San Rafael","gl":1,"gv":4,"pos":55,"tl":7,"tv":11,"ta":0,"tr":0,"asist":116},
+      {"id":"P058","fecha":"2026-07-25","cat":"Sub-16","loc":"Unidad Educativa Guayacanes","vis":"Colegio San Rafael","gl":2,"gv":1,"pos":50,"tl":7,"tv":13,"ta":7,"tr":2,"asist":169},
+      {"id":"P059","fecha":"2026-05-16","cat":"Sub-18","loc":"Colegio Nueva Aurora","vis":"Colegio Las Peñas","gl":0,"gv":0,"pos":46,"tl":11,"tv":14,"ta":4,"tr":0,"asist":162},
+      {"id":"P060","fecha":"2026-03-21","cat":"Sub-14","loc":"Colegio Las Peñas","vis":"Colegio Río Daule","gl":1,"gv":2,"pos":29,"tl":12,"tv":4,"ta":6,"tr":1,"asist":138},
+      {"id":"P061","fecha":"2026-06-27","cat":"Sub-18","loc":"Colegio San Rafael","vis":"Colegio Las Peñas","gl":5,"gv":0,"pos":62,"tl":11,"tv":10,"ta":3,"tr":0,"asist":111},
+      {"id":"P062","fecha":"2026-05-16","cat":"Sub-18","loc":"Unidad Educativa El Bosque","vis":"Unidad Educativa Guayacanes","gl":3,"gv":1,"pos":51,"tl":7,"tv":10,"ta":6,"tr":0,"asist":150},
+      {"id":"P063","fecha":"2026-06-27","cat":"Sub-16","loc":"Colegio Las Peñas","vis":"Unidad Educativa Guayacanes","gl":1,"gv":1,"pos":48,"tl":10,"tv":9,"ta":1,"tr":0,"asist":276},
+      {"id":"P064","fecha":"2026-09-26","cat":"Sub-14","loc":"Colegio Nueva Aurora","vis":"Colegio Las Peñas","gl":1,"gv":0,"pos":53,"tl":8,"tv":6,"ta":3,"tr":0,"asist":237},
+      {"id":"P065","fecha":"2026-08-01","cat":"Sub-14","loc":"Colegio Las Peñas","vis":"Colegio Los Andes","gl":0,"gv":1,"pos":44,"tl":12,"tv":7,"ta":6,"tr":2,"asist":141},
+      {"id":"P066","fecha":"2026-09-19","cat":"Sub-18","loc":"Colegio Los Andes","vis":"Colegio San Rafael","gl":2,"gv":3,"pos":61,"tl":14,"tv":11,"ta":0,"tr":0,"asist":110},
+      {"id":"P067","fecha":"2026-09-05","cat":"Sub-14","loc":"Colegio Los Andes","vis":"Unidad Educativa Guayacanes","gl":1,"gv":0,"pos":56,"tl":17,"tv":10,"ta":4,"tr":0,"asist":215},
+      {"id":"P068","fecha":"2026-10-03","cat":"Sub-18","loc":"Colegio San Rafael","vis":"Unidad Educativa Guayacanes","gl":1,"gv":3,"pos":48,"tl":8,"tv":11,"ta":2,"tr":0,"asist":200},
+      {"id":"P069","fecha":"2026-09-12","cat":"Sub-16","loc":"Unidad Educativa El Bosque","vis":"Colegio San Rafael","gl":0,"gv":2,"pos":48,"tl":10,"tv":8,"ta":2,"tr":0,"asist":229},
+      {"id":"P070","fecha":"2026-06-27","cat":"Sub-16","loc":"Colegio Los Andes","vis":"Colegio Nueva Aurora","gl":1,"gv":2,"pos":55,"tl":14,"tv":10,"ta":6,"tr":0,"asist":125},
+      {"id":"P071","fecha":"2026-09-05","cat":"Sub-14","loc":"Unidad Educativa El Bosque","vis":"Colegio Nueva Aurora","gl":1,"gv":0,"pos":49,"tl":10,"tv":9,"ta":5,"tr":1,"asist":244},
+      {"id":"P072","fecha":"2026-03-28","cat":"Sub-18","loc":"Colegio Los Andes","vis":"Unidad Educativa Pacífico","gl":5,"gv":0,"pos":48,"tl":16,"tv":13,"ta":5,"tr":0,"asist":77},
+      {"id":"P073","fecha":"2026-04-18","cat":"Sub-16","loc":"Colegio Las Peñas","vis":"Unidad Educativa El Bosque","gl":0,"gv":0,"pos":41,"tl":14,"tv":7,"ta":6,"tr":0,"asist":176},
+      {"id":"P074","fecha":"2026-09-26","cat":"Sub-18","loc":"Colegio Nueva Aurora","vis":"Colegio San Rafael","gl":0,"gv":0,"pos":48,"tl":13,"tv":6,"ta":4,"tr":0,"asist":229},
+      {"id":"P075","fecha":"2026-03-14","cat":"Sub-16","loc":"Unidad Educativa Pacífico","vis":"Colegio San Rafael","gl":1,"gv":0,"pos":50,"tl":null,"tv":14,"ta":6,"tr":1,"asist":200},
+      {"id":"P077","fecha":"2026-07-25","cat":"Sub-16","loc":"Unidad Educativa Guayacanes","vis":"Colegio Las Peñas","gl":0,"gv":1,"pos":49,"tl":11,"tv":3,"ta":4,"tr":0,"asist":120},
+      {"id":"P078","fecha":"2026-05-30","cat":"Sub-16","loc":"Unidad Educativa Guayacanes","vis":"Colegio Los Andes","gl":0,"gv":2,"pos":41,"tl":10,"tv":9,"ta":1,"tr":0,"asist":99},
+      {"id":"P079","fecha":"2026-04-18","cat":"Sub-14","loc":"Unidad Educativa Pacífico","vis":"Colegio Las Peñas","gl":3,"gv":0,"pos":52,"tl":8,"tv":14,"ta":4,"tr":0,"asist":191},
+      {"id":"P080","fecha":"2026-04-04","cat":"Sub-16","loc":"Unidad Educativa Pacífico","vis":"Colegio Río Daule","gl":1,"gv":1,"pos":45,"tl":10,"tv":7,"ta":3,"tr":0,"asist":245},
+      {"id":"P081","fecha":"2026-06-06","cat":"Sub-18","loc":"Colegio Nueva Aurora","vis":"Colegio San Rafael","gl":0,"gv":2,"pos":35,"tl":10,"tv":14,"ta":6,"tr":0,"asist":110},
+      {"id":"P083","fecha":"2026-05-16","cat":"Sub-14","loc":"Colegio San Rafael","vis":"Colegio Río Daule","gl":0,"gv":0,"pos":44,"tl":12,"tv":11,"ta":0,"tr":0,"asist":189},
+      {"id":"P084","fecha":"2026-07-04","cat":"Sub-18","loc":"Unidad Educativa El Bosque","vis":"Colegio Los Andes","gl":3,"gv":3,"pos":48,"tl":9,"tv":10,"ta":4,"tr":1,"asist":162},
+      {"id":"P085","fecha":"2026-04-04","cat":"Sub-16","loc":"Colegio Los Andes","vis":"Colegio Las Peñas","gl":0,"gv":0,"pos":65,"tl":14,"tv":10,"ta":7,"tr":0,"asist":201},
+      {"id":"P086","fecha":"2026-05-30","cat":"Sub-16","loc":"Unidad Educativa Pacífico","vis":"Unidad Educativa Guayacanes","gl":0,"gv":2,"pos":54,"tl":12,"tv":9,"ta":7,"tr":1,"asist":225},
+      {"id":"P087","fecha":"2026-03-28","cat":"Sub-16","loc":"Colegio San Rafael","vis":"Unidad Educativa Pacífico","gl":2,"gv":0,"pos":37,"tl":10,"tv":9,"ta":4,"tr":0,"asist":276},
+      {"id":"P088","fecha":"2026-03-21","cat":"Sub-18","loc":"Colegio Los Andes","vis":"Unidad Educativa Guayacanes","gl":1,"gv":1,"pos":56,"tl":12,"tv":13,"ta":6,"tr":0,"asist":236},
+      {"id":"P089","fecha":"2026-07-18","cat":"Sub-14","loc":"Colegio San Rafael","vis":"Colegio Nueva Aurora","gl":2,"gv":1,"pos":57,"tl":11,"tv":8,"ta":3,"tr":0,"asist":225},
+      {"id":"P091","fecha":"2026-08-22","cat":"Sub-18","loc":"Colegio Río Daule","vis":"Colegio Las Peñas","gl":1,"gv":0,"pos":52,"tl":13,"tv":8,"ta":5,"tr":0,"asist":149},
+      {"id":"P092","fecha":"2026-03-07","cat":"Sub-14","loc":"Colegio Nueva Aurora","vis":"Colegio Los Andes","gl":0,"gv":2,"pos":55,"tl":10,"tv":14,"ta":7,"tr":0,"asist":82},
+      {"id":"P093","fecha":"2026-03-21","cat":"Sub-16","loc":"Unidad Educativa Pacífico","vis":"Unidad Educativa El Bosque","gl":1,"gv":0,"pos":53,"tl":11,"tv":9,"ta":1,"tr":0,"asist":161},
+      {"id":"P094","fecha":"2026-03-21","cat":"Sub-16","loc":"Colegio San Rafael","vis":"Colegio Nueva Aurora","gl":1,"gv":1,"pos":56,"tl":16,"tv":9,"ta":5,"tr":0,"asist":118},
+      {"id":"P095","fecha":"2026-05-30","cat":"Sub-16","loc":"Colegio Nueva Aurora","vis":"Unidad Educativa El Bosque","gl":0,"gv":1,"pos":46,"tl":10,"tv":13,"ta":5,"tr":0,"asist":123},
+      {"id":"P096","fecha":"2026-07-25","cat":"Sub-18","loc":"Unidad Educativa El Bosque","vis":"Colegio San Rafael","gl":0,"gv":1,"pos":50,"tl":6,"tv":8,"ta":5,"tr":0,"asist":225},
+      {"id":"P097","fecha":"2026-09-26","cat":"Sub-16","loc":"Unidad Educativa Guayacanes","vis":"Colegio Las Peñas","gl":2,"gv":1,"pos":51,"tl":7,"tv":8,"ta":2,"tr":2,"asist":221},
+      {"id":"P098","fecha":"2026-08-01","cat":"Sub-16","loc":"Unidad Educativa Guayacanes","vis":"Unidad Educativa El Bosque","gl":2,"gv":0,"pos":55,"tl":11,"tv":8,"ta":2,"tr":0,"asist":125},
+      {"id":"P099","fecha":"2026-09-12","cat":"Sub-18","loc":"Unidad Educativa Guayacanes","vis":"Colegio Río Daule","gl":1,"gv":1,"pos":56,"tl":7,"tv":9,"ta":6,"tr":0,"asist":375},
+      {"id":"P100","fecha":"2026-08-22","cat":"Sub-14","loc":"Colegio Las Peñas","vis":"Unidad Educativa Pacífico","gl":2,"gv":3,"pos":47,"tl":7,"tv":12,"ta":1,"tr":0,"asist":157},
+      {"id":"P101","fecha":"2026-07-03","cat":"Sub-14","loc":"Colegio San Rafael","vis":"Unidad Educativa Pacífico","gl":3,"gv":5,"pos":50,"tl":11,"tv":15,"ta":5,"tr":0,"asist":252},
+      {"id":"P102","fecha":"2026-08-29","cat":"Sub-18","loc":"Colegio Nueva Aurora","vis":"Unidad Educativa El Bosque","gl":0,"gv":1,"pos":48,"tl":9,"tv":10,"ta":6,"tr":1,"asist":166},
+      {"id":"P103","fecha":"2026-06-13","cat":"Sub-18","loc":"Colegio Nueva Aurora","vis":"Unidad Educativa Pacífico","gl":2,"gv":2,"pos":42,"tl":9,"tv":14,"ta":5,"tr":0,"asist":244},
+      {"id":"P104","fecha":"2026-05-09","cat":"Sub-16","loc":"Unidad Educativa El Bosque","vis":"Unidad Educativa Pacífico","gl":0,"gv":0,"pos":47,"tl":7,"tv":14,"ta":5,"tr":0,"asist":185},
+      {"id":"P105","fecha":"2026-03-21","cat":"Sub-14","loc":"Colegio Las Peñas","vis":"Colegio Río Daule","gl":1,"gv":2,"pos":29,"tl":12,"tv":4,"ta":6,"tr":1,"asist":138},
+      {"id":"P106","fecha":"2026-07-11","cat":"Sub-18","loc":"Unidad Educativa Guayacanes","vis":"Colegio Río Daule","gl":2,"gv":1,"pos":59,"tl":8,"tv":5,"ta":1,"tr":0,"asist":93},
+      {"id":"P107","fecha":"2026-05-02","cat":"Sub-16","loc":"Colegio Río Daule","vis":"Unidad Educativa El Bosque","gl":0,"gv":1,"pos":51,"tl":11,"tv":9,"ta":4,"tr":1,"asist":263},
+      {"id":"P108","fecha":"2026-07-18","cat":"Sub-14","loc":"Unidad Educativa Pacífico","vis":"Colegio Los Andes","gl":2,"gv":1,"pos":40,"tl":11,"tv":13,"ta":1,"tr":0,"asist":133},
+      {"id":"P109","fecha":"2026-09-26","cat":"Sub-14","loc":"Colegio Los Andes","vis":"Unidad Educativa Pacífico","gl":5,"gv":1,"pos":46,"tl":11,"tv":17,"ta":0,"tr":0,"asist":210},
+      {"id":"P110","fecha":"2026-10-03","cat":"Sub-16","loc":"Colegio San Rafael","vis":"Unidad Educativa El Bosque","gl":1,"gv":0,"pos":60,"tl":10,"tv":2,"ta":0,"tr":0,"asist":80},
+      {"id":"P111","fecha":"2026-08-08","cat":"Sub-16","loc":"Colegio Río Daule","vis":"Colegio Los Andes","gl":2,"gv":1,"pos":40,"tl":8,"tv":11,"ta":6,"tr":0,"asist":241},
+      {"id":"P112","fecha":"2026-08-08","cat":"Sub-16","loc":"Colegio Río Daule","vis":"Unidad Educativa Guayacanes","gl":2,"gv":1,"pos":62,"tl":15,"tv":4,"ta":7,"tr":0,"asist":328},
+      {"id":"P113","fecha":"2026-03-14","cat":"Sub-14","loc":"Colegio Río Daule","vis":"Unidad Educativa Pacífico","gl":0,"gv":1,"pos":39,"tl":11,"tv":14,"ta":2,"tr":1,"asist":195}
+    ];
+
+    const MESES_ES = {
+      "2026-03": "Mar 2026",
+      "2026-04": "Abr 2026",
+      "2026-05": "May 2026",
+      "2026-06": "Jun 2026",
+      "2026-07": "Jul 2026",
+      "2026-08": "Ago 2026",
+      "2026-09": "Sep 2026",
+      "2026-10": "Oct 2026"
+    };
+
+    let charts = {};
+
+    function formatInt(n) {
+      return n.toLocaleString('es-EC');
+    }
+
+    function formatDec(n, dec = 1) {
+      return n.toLocaleString('es-EC', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function actualizarDashboard(categoriaSeleccionada) {
+      const datos = categoriaSeleccionada === "TODAS"
+        ? PARTIDOS
+        : PARTIDOS.filter(p => p.cat === categoriaSeleccionada);
+
+      // 1. Cálculo dinámico de los 5 KPIs
+      const totalPartidos = datos.length;
+      const totalGoles = datos.reduce((acc, p) => acc + p.gl + p.gv, 0);
+      const promGoles = totalPartidos ? totalGoles / totalPartidos : 0;
+
+      const totalAsist = datos.reduce((acc, p) => acc + p.asist, 0);
+      const promAsist = totalPartidos ? totalAsist / totalPartidos : 0;
+
+      let vicLocal = 0, vicVis = 0, empates = 0;
+      datos.forEach(p => {
+        if (p.gl > p.gv) vicLocal++;
+        else if (p.gv > p.gl) vicVis++;
+        else empates++;
+      });
+
+      const pctVis = totalPartidos ? (vicVis / totalPartidos) * 100 : 0;
+      const pctLoc = totalPartidos ? (vicLocal / totalPartidos) * 100 : 0;
+
+      const totalAmarillas = datos.reduce((acc, p) => acc + p.ta, 0);
+      const totalRojas = datos.reduce((acc, p) => acc + p.tr, 0);
+      const totalTarjetas = totalAmarillas + totalRojas;
+
+      // Actualizar tarjetas KPI
+      document.getElementById("kpi-partidos").textContent = formatInt(totalPartidos);
+      document.getElementById("kpi-partidos-sub").innerHTML =
+        categoriaSeleccionada === "TODAS"
+          ? "<strong>8 colegios</strong> en 3 categorías"
+          : `División <strong>${categoriaSeleccionada}</strong>`;
+
+      document.getElementById("kpi-goles").textContent = formatInt(totalGoles);
+      document.getElementById("kpi-goles-sub").innerHTML =
+        `Promedio: <strong>${formatDec(promGoles, 2)} goles/partido</strong>`;
+
+      document.getElementById("kpi-asist").textContent = formatInt(totalAsist);
+      document.getElementById("kpi-asist-sub").innerHTML =
+        `Promedio: <strong>${formatDec(promAsist, 1)} personas/partido</strong>`;
+
+      document.getElementById("kpi-vis").textContent = `${formatDec(pctVis, 1)}%`;
+      document.getElementById("kpi-vis-sub").innerHTML =
+        `<strong>${vicVis} triunfos</strong> (vs. ${formatDec(pctLoc, 1)}% local)`;
+
+      document.getElementById("kpi-tarj").textContent = formatInt(totalTarjetas);
+      document.getElementById("kpi-tarj-sub").innerHTML =
+        `<strong>${totalAmarillas} amarillas</strong> y <strong>${totalRojas} rojas</strong>`;
+
+      // 2. Tabla de posiciones por equipo
+      const equiposMap = {};
+      datos.forEach(p => {
+        [p.loc, p.vis].forEach(eq => {
+          if (!equiposMap[eq]) {
+            equiposMap[eq] = { nombre: eq, pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, pts: 0 };
+          }
+        });
+
+        equiposMap[p.loc].pj++;
+        equiposMap[p.vis].pj++;
+        equiposMap[p.loc].gf += p.gl;
+        equiposMap[p.loc].gc += p.gv;
+        equiposMap[p.vis].gf += p.gv;
+        equiposMap[p.vis].gc += p.gl;
+
+        if (p.gl > p.gv) {
+          equiposMap[p.loc].pg++;
+          equiposMap[p.loc].pts += 3;
+          equiposMap[p.vis].pp++;
+        } else if (p.gv > p.gl) {
+          equiposMap[p.vis].pg++;
+          equiposMap[p.vis].pts += 3;
+          equiposMap[p.loc].pp++;
+        } else {
+          equiposMap[p.loc].pe++;
+          equiposMap[p.vis].pe++;
+          equiposMap[p.loc].pts += 1;
+          equiposMap[p.vis].pts += 1;
+        }
+      });
+
+      const ranking = Object.values(equiposMap)
+        .map(e => ({
+          ...e,
+          dg: e.gf - e.gc,
+          efect: e.pj ? (e.pts / (e.pj * 3)) * 100 : 0
+        }))
+        .sort((a, b) => (b.pts - a.pts) || (b.dg - a.dg) || (b.gf - a.gf));
+
+      // Renderizar tabla
+      const tbody = document.getElementById("tablaPosiciones");
+      tbody.innerHTML = ranking.map((e, i) => {
+        const rankClass = i === 0 ? "rank-1" : i === 1 ? "rank-2" : i === 2 ? "rank-3" : "";
+        const dgSign = e.dg > 0 ? `+${e.dg}` : `${e.dg}`;
+        return `
+          <tr>
+            <td class="center"><span class="rank-pill ${rankClass}">${i + 1}</span></td>
+            <td><strong>${e.nombre}</strong></td>
+            <td class="num">${e.pj}</td>
+            <td class="num">${e.pg}</td>
+            <td class="num">${e.pe}</td>
+            <td class="num">${e.pp}</td>
+            <td class="num">${e.gf}</td>
+            <td class="num">${e.gc}</td>
+            <td class="num">${dgSign}</td>
+            <td class="num">${formatDec(e.efect, 1)}%</td>
+            <td class="num"><span class="pts-badge">${e.pts}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      // 3. Agrupación Mensual
+      const mesesKeys = Object.keys(MESES_ES);
+      const golesPorMes = mesesKeys.map(m =>
+        datos.filter(p => p.fecha.startsWith(m)).reduce((s, p) => s + p.gl + p.gv, 0)
+      );
+      const asistPorMes = mesesKeys.map(m =>
+        datos.filter(p => p.fecha.startsWith(m)).reduce((s, p) => s + p.asist, 0)
+      );
+
+      // 4. Agrupación por Categoría (siempre muestra las 3 divisiones para contexto)
+      const cats = ["Sub-14", "Sub-16", "Sub-18"];
+      const promGolesCat = cats.map(c => {
+        const sub = PARTIDOS.filter(p => p.cat === c);
+        return +(sub.reduce((s, p) => s + p.gl + p.gv, 0) / sub.length).toFixed(2);
+      });
+      const promTarjCat = cats.map(c => {
+        const sub = PARTIDOS.filter(p => p.cat === c);
+        return +(sub.reduce((s, p) => s + p.ta + p.tr, 0) / sub.length).toFixed(2);
+      });
+
+      renderCharts({
+        ranking,
+        mesesLabels: mesesKeys.map(k => MESES_ES[k]),
+        golesPorMes,
+        asistPorMes,
+        vicLocal,
+        vicVis,
+        empates,
+        cats,
+        promGolesCat,
+        promTarjCat
+      });
+    }
+
+    function renderCharts(d) {
+      Object.values(charts).forEach(ch => ch.destroy());
+
+      // Gráfico 1: Barras horizontales de Puntos y Diferencia de Gol
+      charts.equipos = new Chart(document.getElementById("chartEquipos"), {
+        type: "bar",
+        data: {
+          labels: d.ranking.map(e => e.nombre.replace("Unidad Educativa ", "U.E. ").replace("Colegio ", "Col. ")),
+          datasets: [
+            {
+              label: "Puntos",
+              data: d.ranking.map(e => e.pts),
+              backgroundColor: "#059669",
+              borderRadius: 6
+            },
+            {
+              label: "Diferencia de Gol",
+              data: d.ranking.map(e => e.dg),
+              backgroundColor: "#2563eb",
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "top" }
+          },
+          scales: {
+            x: { grid: { color: "#e2e8f0" } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      // Gráfico 2: Evolución mensual (Barras asistencia + Línea goles)
+      charts.mensual = new Chart(document.getElementById("chartMensual"), {
+        type: "bar",
+        data: {
+          labels: d.mesesLabels,
+          datasets: [
+            {
+              type: "line",
+              label: "Goles Anotados",
+              data: d.golesPorMes,
+              borderColor: "#d97706",
+              backgroundColor: "#d97706",
+              borderWidth: 3,
+              tension: 0.3,
+              yAxisID: "y1"
+            },
+            {
+              type: "bar",
+              label: "Asistentes Totales",
+              data: d.asistPorMes,
+              backgroundColor: "rgba(37, 99, 235, 0.78)",
+              borderRadius: 6,
+              yAxisID: "y"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              type: "linear",
+              position: "left",
+              title: { display: true, text: "Asistentes" },
+              grid: { color: "#e2e8f0" }
+            },
+            y1: {
+              type: "linear",
+              position: "right",
+              title: { display: true, text: "Goles" },
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+
+      // Gráfico 3: Dona de distribución de resultados
+      charts.resultados = new Chart(document.getElementById("chartResultados"), {
+        type: "doughnut",
+        data: {
+          labels: ["Victoria Visitante", "Victoria Local", "Empate"],
+          datasets: [{
+            data: [d.vicVis, d.vicLocal, d.empates],
+            backgroundColor: ["#059669", "#2563eb", "#94a3b8"],
+            borderWidth: 2,
+            borderColor: "#ffffff"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          plugins: {
+            legend: { position: "bottom" }
+          }
+        }
+      });
+
+      // Gráfico 4: Comparativa por categoría
+      charts.categorias = new Chart(document.getElementById("chartCategorias"), {
+        type: "bar",
+        data: {
+          labels: d.cats,
+          datasets: [
+            {
+              label: "Promedio Goles / Partido",
+              data: d.promGolesCat,
+              backgroundColor: "#0d9488",
+              borderRadius: 6
+            },
+            {
+              label: "Promedio Tarjetas / Partido",
+              data: d.promTarjCat,
+              backgroundColor: "#e11d48",
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, grid: { color: "#e2e8f0" } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    document.getElementById("catFilter").addEventListener("change", (e) => {
+      actualizarDashboard(e.target.value);
+    });
+
+    // Inicializar
+    actualizarDashboard("TODAS");
+  </script>
+</body>
+</html>
